@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
   <!-- Top Bar -->
@@ -51,6 +51,68 @@
     </div>
 
     <div class="tech-guide">
+      <!-- Visual 3-year-old RGB Pixel Explainer -->
+      <div class="rgb-demo-card">
+        <div class="rgb-demo-head">
+          <div>
+            <div class="tg-heading">1 Piksel Nedir? (RGB = 3 Renkli Lamba)</div>
+            <div class="tg-desc">Bir fotoğraf binlerce minik noktadan (piksel) oluşur. Her nokta içinde <strong>Kırmızı (R)</strong>, <strong>Yeşil (G)</strong> ve <strong>Mavi (B)</strong> olmak üzere 3 küçük lamba taşır; her lamba <code>0</code> (kapalı) ile <code>255</code> (tam parlak) arası açılır.</div>
+          </div>
+          <div class="rgb-presets">
+            <button type="button" class="rgb-pbtn" data-rgb="255,220,0">Sarı</button>
+            <button type="button" class="rgb-pbtn" data-rgb="255,60,60">Kırmızı</button>
+            <button type="button" class="rgb-pbtn" data-rgb="56,189,248">Mavi</button>
+            <button type="button" class="rgb-pbtn" data-rgb="255,255,255">Beyaz</button>
+            <button type="button" class="rgb-pbtn" data-rgb="0,0,0">Siyah</button>
+          </div>
+        </div>
+
+        <div class="rgb-demo-body">
+          <!-- 3 Lamp Sliders -->
+          <div class="rgb-lamps">
+            <label class="lamp-row">
+              <span class="lamp-dot dot-r" id="lampDotR"></span>
+              <span class="lamp-name">Kırmızı (R)</span>
+              <input type="range" id="rgbSliderR" min="0" max="255" value="240" class="sl-r" />
+              <span class="lamp-val" id="rgbValR">240</span>
+            </label>
+            <label class="lamp-row">
+              <span class="lamp-dot dot-g" id="lampDotG"></span>
+              <span class="lamp-name">Yeşil (G)</span>
+              <input type="range" id="rgbSliderG" min="0" max="255" value="165" class="sl-g" />
+              <span class="lamp-val" id="rgbValG">165</span>
+            </label>
+            <label class="lamp-row">
+              <span class="lamp-dot dot-b" id="lampDotB"></span>
+              <span class="lamp-name">Mavi (B)</span>
+              <input type="range" id="rgbSliderB" min="0" max="255" value="45" class="sl-b" />
+              <span class="lamp-val" id="rgbValB">45</span>
+            </label>
+          </div>
+
+          <div class="rgb-arrow">=</div>
+
+          <!-- Original Mixed Pixel -->
+          <div class="pixel-swatch-card">
+            <div class="pixel-swatch" id="origPixelSwatch"></div>
+            <div class="swatch-lbl">Orijinal 1 Piksel</div>
+            <div class="swatch-nums" id="origPixelNums">[240, 165, 45]</div>
+          </div>
+
+          <div class="rgb-arrow rgb-arrow-enc">
+            <span class="rgb-enc-tag" id="rgbEncMethodTag">Hill 3×3</span>
+            <span>━━▶</span>
+          </div>
+
+          <!-- Live Encrypted Pixel Result -->
+          <div class="pixel-swatch-card enc-swatch-card">
+            <div class="pixel-swatch" id="encPixelSwatch"></div>
+            <div class="swatch-lbl">Şifrelenmiş Piksel</div>
+            <div class="swatch-nums" id="encPixelNums">[—, —, —]</div>
+          </div>
+        </div>
+      </div>
+
       <div class="tg-heading">Paroladan Anahtar Nasıl Üretiliyor?</div>
 
       <!-- Row 1: Step 1 & Step 2 cleanly side by side -->
@@ -88,17 +150,18 @@
         <div class="tg-body">
           <div class="tg-title">
             Bu Tek Sayıdan (S) Geçerli Anahtarı Üret
-            <span class="info-tip tip-below" id="tipBase256" tabindex="0" aria-label="Neden 256 ve 256² ile bölünür?">?
+            <span class="info-tip tip-below" id="tipBase256" tabindex="0" aria-label="256 tabanına nasıl bölünür?">?
               <span class="tip-box">
-                <strong>Neden 256 ve 256² ile bölüyoruz?</strong><br>
-                Onluk sistemde <code>4829</code> sayısının son 3 basamağını okumak için <code>mod 10</code>, <code>/10 mod 10</code>, <code>/100 mod 10</code> yaparız.<br>
-                Renk sisteminde taban <strong>256</strong> olduğu için aynı <code>S</code> sayısından 3 farklı parça almak için <code>mod 256</code>, <code>/256 mod 256</code> ve <code>/256² mod 256</code> yaparız (0 çıkarsa satır etkisiz kalmasın diye 1 yapılır).
+                <strong>256 tabanında 3 parçaya ayırma:</strong><br>
+                Bir sayıyı 2’lik sisteme çevirirken sürekli 2’ye bölüp kalanları alırız.<br>
+                Burada renk aralığı <strong>256</strong> olduğu için <code>S</code> sayısını art arda <strong>3 kez 256’ya bölüp</strong> çıkan 3 kalanı (<code>c₁, c₂, c₃</code>) alıyoruz (kalan 0 olursa satır değişsin diye 1 yapılır).
               </span>
             </span>
           </div>
           <div class="tg-desc" id="tgKeyStepDesc">—</div>
           <div class="tg-hill-table hidden" id="tgHillTable"></div>
           <div class="tg-mono-box tg-key-result" id="tgKeyStepVal">—</div>
+          <div class="tg-pixel-how" id="tgPixelHow">—</div>
           <div class="tg-footnote">Çözerken aynı parola yazıldığında bire bir aynı <strong>S</strong> ve ters anahtar üretilir; tek harf yanlışsa resim açılmaz.</div>
         </div>
       </div>
@@ -260,7 +323,7 @@
     </section>
   </main>
 
-  <script src="js/imgcrypto.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/imgcrypto.js?v=7"></script>
+  <script src="js/app.js?v=7"></script>
 </body>
 </html>

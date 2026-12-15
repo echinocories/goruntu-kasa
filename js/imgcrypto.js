@@ -96,18 +96,22 @@
     ];
     const hill = hillBase.map(function (r) { return r.slice(); });
 
+    const q1 = Math.floor(s / 256);
     const r1 = s % 256;
-    const r2 = Math.floor(s / 256) % 256;
-    const r3 = Math.floor(s / 65536) % 256;
+    const q2 = Math.floor(q1 / 256);
+    const r2 = q1 % 256;
+    const q3 = Math.floor(q2 / 256);
+    const r3 = q2 % 256;
+
     const c1 = r1 === 0 ? 1 : r1;
     const c2 = r2 === 0 ? 1 : r2;
     const c3 = r3 === 0 ? 1 : r3;
 
     const rowOps = [];
     const opSpecs = [
-      { target: 0, source: 1, factor: c1, raw: r1, formula: 'S mod 256' },
-      { target: 1, source: 2, factor: c2, raw: r2, formula: '⌊S / 256⌋ mod 256' },
-      { target: 2, source: 0, factor: c3, raw: r3, formula: '⌊S / 256²⌋ mod 256' }
+      { target: 0, source: 1, factor: c1, raw: r1, divLine: s + ' ÷ 256 = ' + q1 + ', kalan = ' + r1 },
+      { target: 1, source: 2, factor: c2, raw: r2, divLine: q1 + ' ÷ 256 = ' + q2 + ', kalan = ' + r2 },
+      { target: 2, source: 0, factor: c3, raw: r3, divLine: q2 + ' ÷ 256 = ' + q3 + ', kalan = ' + r3 }
     ];
 
     opSpecs.forEach(function (spec) {
@@ -121,7 +125,7 @@
         sourceRow: spec.source + 1,
         factor: spec.factor,
         wasZero: spec.raw === 0,
-        formula: spec.formula,
+        divLine: spec.divLine,
         beforeTarget: beforeTarget,
         sourceVals: sourceVals,
         afterTarget: hill[spec.target].slice()

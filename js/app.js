@@ -243,7 +243,38 @@
     outCtx.putImageData(outImg, 0, 0);
 
     updateUIState(elapsed);
+    updateRgbPixelDemo();
     renderHistogramAndMetrics();
+  }
+
+  function updateRgbPixelDemo() {
+    const r = Number($('rgbSliderR').value) || 0;
+    const g = Number($('rgbSliderG').value) || 0;
+    const b = Number($('rgbSliderB').value) || 0;
+
+    $('rgbValR').textContent = r;
+    $('rgbValG').textContent = g;
+    $('rgbValB').textContent = b;
+
+    $('lampDotR').style.backgroundColor = 'rgb(' + r + ', 0, 0)';
+    $('lampDotR').style.boxShadow = '0 0 ' + Math.round(r / 20) + 'px rgb(' + r + ', 0, 0)';
+    $('lampDotG').style.backgroundColor = 'rgb(0, ' + g + ', 0)';
+    $('lampDotG').style.boxShadow = '0 0 ' + Math.round(g / 20) + 'px rgb(0, ' + g + ', 0)';
+    $('lampDotB').style.backgroundColor = 'rgb(0, 0, ' + b + ')';
+    $('lampDotB').style.boxShadow = '0 0 ' + Math.round(b / 20) + 'px rgb(0, 0, ' + b + ')';
+
+    $('origPixelSwatch').style.backgroundColor = 'rgb(' + r + ',' + g + ',' + b + ')';
+    $('origPixelNums').textContent = '[' + r + ', ' + g + ', ' + b + ']';
+
+    // Encrypt this exact 1 pixel with the active level & password!
+    const singlePixel = new Uint8ClampedArray([r, g, b, 255]);
+    const enc = IC.processPixels(singlePixel, state.level, $('passInput').value || 'A', false);
+    const er = enc[0], eg = enc[1], eb = enc[2];
+
+    const names = { basic: 'Sezar (+k)', medium: 'Affine (ax+b)', high: 'Hill 3×3' };
+    $('rgbEncMethodTag').textContent = names[state.level];
+    $('encPixelSwatch').style.backgroundColor = 'rgb(' + er + ',' + eg + ',' + eb + ')';
+    $('encPixelNums').textContent = '[' + er + ', ' + eg + ', ' + eb + ']';
   }
 
   function updateUIState(elapsedMs) {
@@ -302,6 +333,10 @@
       $('tgKeyStepVal').textContent =
         'k = ' + keys.hashValue + ' mod 256 = ' + keys.caesarK +
         (keys.caesarRaw === 0 ? ' (0 → 1)' : '') + '  →  Her piksel +' + keys.caesarK + ' kayar';
+      $('tgPixelHow').innerHTML =
+        '<strong>Pikseller Nasıl İşleniyor? (Tek Tek / Bağımsız):</strong> ' +
+        'Her pikselin <code>R</code>, <code>G</code> ve <code>B</code> renk değeri birbirinden ve komşu piksellerden bağımsız olarak tek tek <code>+k</code> kaydırılır. ' +
+        'Aynı renkteki pikseller hep aynı renge gittiği için görüntüdeki şekiller ve yazılar seçilebilir.';
     } else if (state.level === 'medium') {
       $('techKeyVal').textContent = 'a = ' + keys.affineA + ', b = ' + keys.affineB + ' (a⁻¹ = ' + keys.affineAInv + ')';
       $('tgKeyStepDesc').innerHTML =
@@ -309,26 +344,45 @@
         '0–255 arası (1 hariç) 127 tek sayı vardır → <code>a = 2·(S mod 127) + 3</code>. Kaydırma ise doğrudan <code>b = S mod 256</code>:';
       $('tgKeyStepVal').textContent =
         'a = 2·(' + keys.hashValue + ' mod 127) + 3 = ' + keys.affineA + ' (tek · tersi a⁻¹ = ' + keys.affineAInv + ')   |   b = ' + keys.hashValue + ' mod 256 = ' + keys.affineB;
+      $('tgPixelHow').innerHTML =
+        '<strong>Pikseller Nasıl İşleniyor? (Tek Tek / Bağımsız):</strong> ' +
+        'Her pikselin <code>R</code>, <code>G</code> ve <code>B</code> değerleri yine tek tek <code>(a·renk + b) mod 256</code> ile hesaplanır. ' +
+        'Kanallar ve komşu pikseller birbirine karışmadığı için aynı renkteki alanlar aynı yeni renge dönüşür ve konturlar sızar.';
     } else {
       const m = keys.hill;
       const ops = keys.hillRowOps;
       $('techKeyVal').textContent = 'K = [[' + m[0].join(',') + '], [' + m[1].join(',') + '], [' + m[2].join(',') + ']] · IV = [' + keys.iv.join(',') + ']';
 
       $('tgKeyStepDesc').innerHTML =
-        'Tersi kesin olan başlangıç matrisi <code>[1,2,1; 0,1,2; 2,1,3]</code> (<code>det = 7</code>) alınır. ' +
-        '<strong>S = ' + keys.hashValue + '</strong> sayısı <strong>256 tabanında 3 parçaya</strong> (<code>c₁, c₂, c₃</code>) ayrılır ve her satır bir kez karıştırılır <em>(satır eklemek determinantı değiştirmez, det hep 7 kalır)</em>:';
+        'Tersi kesin olan başlangıç matrisi <code>[1,2,1; 0,1,2; 2,1,3]</code> ' +
+        '(<code>det = 7</code>' +
+        '<span class="info-tip tip-below" tabindex="0" aria-label="det=7 ne demek?">?' +
+          '<span class="tip-box">' +
+            '<strong>det = 7 neyi ifade ediyor?</strong><br>' +
+            'Determinant (<code>det</code>), bir matrisin <strong>geri çözülebilir</strong> olup olmadığını gösteren test sayısıdır.<br>' +
+            '<code>mod 256</code>’da geri çözülebilmek için determinantın <strong>tek sayı</strong> olması şarttır. ' +
+            'Başlangıç matrisinin determinantı <strong>7</strong> (tek sayı!) olduğundan tersi %100 vardır (<code>7×183 ≡ 1 mod 256</code>). ' +
+            'Satır ekleyerek karıştırmak determinantı hiç değiştirmediği için son matris de kesin geri açılır!' +
+          '</span>' +
+        '</span>) alınır. ' +
+        '<strong>S = ' + keys.hashValue + '</strong> sayısı art arda <strong>3 kez 256’ya bölünerek</strong> 3 kalan (<code>c₁, c₂, c₃</code>) bulunur ve her satır bir kez karıştırılır <em>(det hep 7 kalır)</em>:';
 
       hillTable.innerHTML = ops.map(function (op, idx) {
         return (
           '<div class="tg-op-box">' +
-            '<div class="tg-op-head">Parça ' + (idx + 1) + ': c' + (idx + 1) + ' = ' + op.factor + (op.wasZero ? ' (0→1)' : '') + '</div>' +
-            '<div class="tg-op-sub">' + op.formula + '</div>' +
+            '<div class="tg-op-head">' + (idx + 1) + '. Bölme → c' + (idx + 1) + ' = ' + op.factor + (op.wasZero ? ' (0→1)' : '') + '</div>' +
+            '<div class="tg-op-div">' + op.divLine + '</div>' +
             '<div class="tg-op-math">Satır ' + op.targetRow + ' ← [' + op.beforeTarget.join(', ') + '] + ' + op.factor + '×[' + op.sourceVals.join(', ') + '] mod 256<br>= <strong>[' + op.afterTarget.join(', ') + ']</strong></div>' +
           '</div>'
         );
       }).join('');
 
       $('tgKeyStepVal').textContent = 'Sonuç K = [[' + m[0].join(',') + '], [' + m[1].join(',') + '], [' + m[2].join(',') + ']]   |   Zincir Başlangıcı IV = [' + keys.iv.join(', ') + ']';
+      $('tgPixelHow').innerHTML =
+        '<strong>Pikseller Nasıl İşleniyor? (3 Renk Birlikte + Önceki Piksel!):</strong> ' +
+        'Sezar ve Affine gibi renkleri tek tek işlemez. Her pikselin <code>[R, G, B]</code> üçlüsü <strong>bir blok olarak</strong> alınır: ' +
+        'önce bir önceki şifreli pikselin <code>[R, G, B]</code> değerleriyle toplanır (zincirleme), sonra <code>3×3 K</code> matrisiyle çarpılır. ' +
+        'Yani yeni Kırmızı değeri <strong>eski Kırmızı + Yeşil + Mavi + önceki piksel</strong> dördünden birden etkilenir — bu yüzden tek renkli bir alan bile tam karıncalanmaya dönüşür!';
     }
 
     if (elapsedMs !== undefined) {
@@ -536,6 +590,20 @@
     $('btnHistOut').addEventListener('click', function () {
       state.histTarget = 'out';
       renderHistogramAndMetrics();
+    });
+
+    // Interactive RGB Pixel Visualizer sliders & preset colors
+    ['rgbSliderR', 'rgbSliderG', 'rgbSliderB'].forEach(function (id) {
+      $(id).addEventListener('input', updateRgbPixelDemo);
+    });
+    document.querySelectorAll('.rgb-pbtn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const parts = btn.dataset.rgb.split(',');
+        $('rgbSliderR').value = parts[0];
+        $('rgbSliderG').value = parts[1];
+        $('rgbSliderB').value = parts[2];
+        updateRgbPixelDemo();
+      });
     });
 
     window.addEventListener('resize', renderHistogramAndMetrics);
