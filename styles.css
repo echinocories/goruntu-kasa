@@ -1155,6 +1155,15 @@ body {
   align-items: center;
 }
 
+.site-footer {
+  text-align: center;
+  padding: 14px 20px 18px;
+  font-size: 0.76rem;
+  color: var(--dim);
+  border-top: 1px solid var(--border);
+  margin-top: auto;
+}
+
 /* ==================== RESPONSIVE ==================== */
 @media (max-width: 1080px) {
   .layout {
