@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Görüntü Kasası — Parolalı Görüntü Şifreleme</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">▣</div>
+      <div>
+        <div class="brand-name">GÖRÜNTÜ KASASI</div>
+        <div class="brand-sub">Kayıpsız Parolalı Görüntü Şifreleme ve Çözme</div>
+      </div>
+    </div>
+
+    <div class="mode-tabs" role="group" aria-label="İşlem Modu">
+      <button class="mode-tab active" id="tabEncrypt">Şifrele</button>
+      <button class="mode-tab" id="tabDecrypt">Çöz</button>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="top-btn" id="btnTechToggle" aria-expanded="false">Teknik Bilgi</button>
+    </div>
+  </header>
+
+  <!-- Optional Collapsible Technical Details Bar -->
+  <div class="tech-drawer hidden" id="techDrawer">
+    <div class="tech-top-row">
+      <div class="tech-item">
+        <span class="tech-lbl">AKTİF ALGORİTMA</span>
+        <span class="tech-val" id="techAlgoVal">Hill 3×3 (RGB Matris + Zincirleme · mod 256)</span>
+        <span class="info-tip tip-below" id="tipZincirleme" tabindex="0" aria-label="Zincirleme nedir?">?
+          <span class="tip-box">
+            <strong>Zincirleme nedir?</strong><br>
+            Normalde aynı renkteki iki piksel (ör. düz beyaz arka plan) şifrelenince yine aynı renge dönüşür ve şekiller belli olur.
+            <strong>Zincirleme</strong> her pikseli şifrelemeden önce <strong>bir önceki şifreli pikselin rengiyle</strong> toplar. Böylece düz bir duvar bile tamamen rastgele karıncalanmaya dönüşür!
+          </span>
+        </span>
+      </div>
+      <div class="tech-item">
+        <span class="tech-lbl">TÜRETİLEN ANAHTAR</span>
+        <span class="tech-val mono" id="techKeyVal">—</span>
+      </div>
+    </div>
+
+    <div class="tech-guide">
+      <div class="tg-heading">Paroladan Anahtar Nasıl Üretiliyor?</div>
+
+      <!-- Row 1: Step 1 & Step 2 cleanly side by side -->
+      <div class="tg-row-top">
+        <div class="tg-card">
+          <div class="tg-num">1</div>
+          <div class="tg-body">
+            <div class="tg-title">Her Harfi Sayıya Çevir</div>
+            <div class="tg-desc">Paroladaki her karakter sayısal koduna (ASCII/Unicode) çevrilir:</div>
+            <div class="tg-chips" id="tgCharChips"></div>
+          </div>
+        </div>
+
+        <div class="tg-card">
+          <div class="tg-num">2</div>
+          <div class="tg-body">
+            <div class="tg-title">
+              Tek Sayıya İndirge (S = S × 31 + Harf)
+              <span class="info-tip tip-below" tabindex="0" aria-label="Neden 31?">?
+                <span class="tip-box">
+                  <strong>31 nereden geliyor?</strong><br>
+                  Harfleri sadece toplasaydık <code>AL</code> ile <code>LA</code> aynı sayıyı verirdi. Önceki sonucu asal sayı olan <strong>31</strong> ile çarpınca harflerin sırası da sonucu değiştirir.
+                </span>
+              </span>
+            </div>
+            <div class="tg-desc">Sıfırdan başlayıp her harf eklenerek parolaya özel tek bir <strong>S</strong> sayısı bulunur:</div>
+            <div class="tg-mono-box" id="tgHashBox">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: Step 3 full-width, structured & tidy -->
+      <div class="tg-card tg-card-wide">
+        <div class="tg-num">3</div>
+        <div class="tg-body">
+          <div class="tg-title">
+            Bu Tek Sayıdan (S) Geçerli Anahtarı Üret
+            <span class="info-tip tip-below" id="tipBase256" tabindex="0" aria-label="Neden 256 ve 256² ile bölünür?">?
+              <span class="tip-box">
+                <strong>Neden 256 ve 256² ile bölüyoruz?</strong><br>
+                Onluk sistemde <code>4829</code> sayısının son 3 basamağını okumak için <code>mod 10</code>, <code>/10 mod 10</code>, <code>/100 mod 10</code> yaparız.<br>
+                Renk sisteminde taban <strong>256</strong> olduğu için aynı <code>S</code> sayısından 3 farklı parça almak için <code>mod 256</code>, <code>/256 mod 256</code> ve <code>/256² mod 256</code> yaparız (0 çıkarsa satır etkisiz kalmasın diye 1 yapılır).
+              </span>
+            </span>
+          </div>
+          <div class="tg-desc" id="tgKeyStepDesc">—</div>
+          <div class="tg-hill-table hidden" id="tgHillTable"></div>
+          <div class="tg-mono-box tg-key-result" id="tgKeyStepVal">—</div>
+          <div class="tg-footnote">Çözerken aynı parola yazıldığında bire bir aynı <strong>S</strong> ve ters anahtar üretilir; tek harf yanlışsa resim açılmaz.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="layout">
+    <!-- Left Sidebar Controls -->
+    <aside class="sidebar">
+      <!-- Upload Dropzone -->
+      <div class="card">
+        <div class="card-title">1. Görüntü Seç</div>
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Görüntü yükle">
+          <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" hidden />
+          <div class="dz-icon">↑</div>
+          <div class="dz-text">Görüntüyü buraya sürükle veya <span>dosya seç</span></div>
+          <div class="dz-hint">Şifreli dosya çözerken kayıpsız PNG kullanın</div>
+        </div>
+        <div class="sample-row">
+          <button class="chip-btn active" id="btnSampleDoc">Örnek: Gizli Belge</button>
+          <button class="chip-btn" id="btnSampleScene">Örnek: Manzara</button>
+        </div>
+      </div>
+
+      <!-- Passphrase & Protection Level -->
+      <div class="card">
+        <div class="card-title">2. Parola ve Koruma</div>
+
+        <div class="field">
+          <label for="passInput">Parola</label>
+          <div class="pass-wrap">
+            <input type="text" id="passInput" value="ANKARA2026" maxlength="32" autocomplete="off" placeholder="Parola girin..." />
+            <button class="eye-btn" id="btnTogglePass" title="Parolayı gizle/göster" type="button">Gizle</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Koruma Seviyesi</label>
+          <div class="level-grid" id="levelGrid">
+            <button class="lvl-btn" data-level="basic">Temel</button>
+            <button class="lvl-btn" data-level="medium">Orta</button>
+            <button class="lvl-btn active" data-level="high">Yüksek</button>
+          </div>
+          <div class="level-desc" id="levelDesc">
+            Yüksek koruma piksel kanallarını karıştırır; görüntüden hiçbir şekil veya yazı seçilemez.
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="card action-card">
+        <button class="btn btn-primary" id="btnRun">Görüntüyü Şifrele</button>
+        <button class="btn btn-secondary" id="btnDownload">Sonucu İndir (Kayıpsız PNG)</button>
+        <button class="btn btn-ghost" id="btnSwapTest">⇄ Çıktıyı Girişe Aktar ve Çöz</button>
+        <div class="status-line" id="statusLine">Hazır · Tüm işlemler tarayıcı içinde yerel yapılır.</div>
+      </div>
+    </aside>
+
+    <!-- Right Visual Workspace -->
+    <section class="stage">
+      <!-- Image Comparison Pair -->
+      <div class="preview-grid">
+        <div class="preview-card">
+          <div class="preview-head">
+            <span class="preview-title" id="inCardTitle">Giriş Görüntüsü</span>
+            <span class="dim-badge" id="inDimBadge">—</span>
+          </div>
+          <div class="canvas-box">
+            <canvas id="inputCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="preview-card output-card">
+          <div class="preview-head">
+            <span class="preview-title" id="outCardTitle">Şifreli Görüntü</span>
+            <span class="dim-badge badge-accent" id="outStatusBadge">Yüksek Koruma</span>
+          </div>
+          <div class="canvas-box">
+            <canvas id="outputCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Frequency / Histogram Security Panel -->
+      <div class="analysis-card">
+        <div class="analysis-left">
+          <div class="analysis-head">
+            <div>
+              <div class="analysis-title">
+                Piksel Frekans Dağılımı (Histogram)
+                <span class="info-tip" tabindex="0" aria-label="Histogram nedir?">?
+                  <span class="tip-box">
+                    <strong>Bu grafik neyi gösterir?</strong><br>
+                    Resimde hangi renk tonundan (<code>0</code> en koyu → <code>255</code> en parlak) kaç tane piksel olduğunu gösterir.<br>
+                    • <strong>Sivri tepeler varsa:</strong> Resmin renk parmak izi hâlâ duruyor (zayıf şifre).<br>
+                    • <strong>Çizgi dümdüzse:</strong> Tüm 256 renk tonu eşit karışmış, hiçbir ipucu kalmamış (güçlü şifre)!
+                  </span>
+                </span>
+              </div>
+              <div class="analysis-sub" id="histSubLabel">Hangi renk tonundan kaç piksel var? Düz çizgi = güçlü şifre, sivri tepeler = renk izi duruyor.</div>
+            </div>
+            <div class="hist-toggle">
+              <button class="ht-btn" id="btnHistIn">Giriş</button>
+              <button class="ht-btn active" id="btnHistOut">Sonuç</button>
+            </div>
+          </div>
+          <div class="hist-canvas-wrap">
+            <canvas id="histCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="analysis-right">
+          <div class="score-header">
+            <span class="score-label">GÜVENLİK SKORU</span>
+            <span class="score-pill strong" id="secRatingPill">GÜÇLÜ</span>
+          </div>
+
+          <div class="score-bar-bg">
+            <div class="score-bar-fill" id="secScoreFill" style="width: 98%"></div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric">
+              <span class="m-lbl">
+                Rastgelelik (Entropi)
+                <span class="info-tip tip-right" tabindex="0" aria-label="Entropi nedir?">?
+                  <span class="tip-box">
+                    <strong>Rastgelelik (Entropi) nedir?</strong><br>
+                    Görüntüdeki renklerin ne kadar dağınık ve tahmin edilemez olduğunu <code>0</code> ile <code>8</code> arasında ölçer.<br>
+                    • <strong>0:</strong> Her yer tek renk (kolay tahmin edilir).<br>
+                    • <strong>8.00:</strong> Tüm renk tonları eşit ve rastgele dağılmış (tam karıncalanma, en yüksek güvenlik).
+                  </span>
+                </span>
+              </span>
+              <span class="m-val" id="metricEntropy">7.99 / 8.00</span>
+            </div>
+            <div class="metric">
+              <span class="m-lbl">
+                Şekil Sızıntısı
+                <span class="info-tip tip-right" tabindex="0" aria-label="Şekil sızıntısı nedir?">?
+                  <span class="tip-box">
+                    <strong>Şekil Sızıntısı (Komşu Benzerliği) nedir?</strong><br>
+                    Yan yana duran iki pikselin renginin birbirine ne kadar benzediğini ölçer (<code>0</code>–<code>1</code>).<br>
+                    • <strong>Yüksek (~0.90):</strong> Yan yana pikseller hâlâ benzer, yani şekiller ve yazılar seçilebilir.<br>
+                    • <strong>0.00 (Yok):</strong> Komşu pikseller tamamen bağımsız, hiçbir şekil veya yazı görünmez!
+                  </span>
+                </span>
+              </span>
+              <span class="m-val" id="metricCorr">0.00 (Yok)</span>
+            </div>
+          </div>
+
+          <p class="verdict-text" id="secVerdictText">
+            Frekans dağılımı tamamen düzleşti; görüntüden hiçbir şekil veya yazı seçilemiyor.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/imgcrypto.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
