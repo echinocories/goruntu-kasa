@@ -23,7 +23,7 @@
       activeStep: -1
     },
     freq: {
-      textKey: 'istiklal',
+      textKey: 'metin1',
       algo: 'caesar', // 'caesar' | 'affine' | 'hill'
       secretCaesarK: 7,
       secretAffineA: 5,
@@ -446,7 +446,8 @@
     const m = C.getAlphabet(state.alphaMode).chars.length;
     const mapData = C.getAffineMapping(state.affine.a, state.affine.b, state.alphaMode);
     const res = C.affineTransform($('affineInput').value, state.affine.a, state.affine.b, state.alphaMode, state.affine.decrypt);
-    const validAs = C.getValidAffineAs(state.alphaMode).length;
+    const validAList = C.getValidAffineAs(state.alphaMode);
+    const validAs = validAList.length;
 
     $('affineAVal').textContent = 'a = ' + state.affine.a;
     $('affineBVal').textContent = 'b = ' + state.affine.b;
@@ -460,6 +461,49 @@
     invEl.textContent = mapData.valid ? String(mapData.aInv) : 'YOK';
     invEl.classList.toggle('invalid', !mapData.valid);
     $('affineSpaceVal').textContent = String(validAs * m);
+
+    // Live hover calculation tooltips for all 3 boxes
+    // 1) ebob(a, m) via Euclidean algorithm steps
+    const eucSteps = [];
+    let ea = m, eb = state.affine.a;
+    while (eb !== 0) {
+      const q = Math.floor(ea / eb);
+      const r = ea % eb;
+      eucSteps.push(ea + ' = ' + q + ' × ' + eb + ' + ' + r);
+      ea = eb;
+      eb = r;
+    }
+    $('affineGcdTip').innerHTML =
+      '<strong>ebob(' + state.affine.a + ', ' + m + ') Nasıl Hesaplanır?</strong><br>' +
+      'Öklid bölmesiyle son sıfırdan farklı kalan bulunur:' +
+      '<div class="tip-steps-mono">' + eucSteps.join('<br>') + '</div>' +
+      (mapData.valid
+        ? 'Sonuç <strong>1</strong> (aralarında asal) → çakışma yok, geri çözülebilir.'
+        : 'Sonuç <strong>' + mapData.gcd + ' ≠ 1</strong> → ortak bölen var, harfler çakışır!');
+
+    // 2) Modular inverse a^-1 mod m
+    if (mapData.valid) {
+      const prod = state.affine.a * mapData.aInv;
+      $('affineInvTip').innerHTML =
+        '<strong>Modüler Ters (a⁻¹) Nasıl Bulunur?</strong><br>' +
+        '<code>(a × a⁻¹) mod ' + m + ' = 1</code> şartını sağlayan sayı aranır:' +
+        '<div class="tip-steps-mono">' + state.affine.a + ' × <strong>' + mapData.aInv + '</strong> = ' + prod + '<br>' + prod + ' mod ' + m + ' = <strong>1</strong> ✓</div>' +
+        'Çözerken çarpma işlemini geri almak için <strong>' + mapData.aInv + '</strong> ile çarparız.';
+    } else {
+      $('affineInvTip').innerHTML =
+        '<strong>Neden Modüler Ters YOK?</strong><br>' +
+        '<code>ebob(' + state.affine.a + ', ' + m + ') = ' + mapData.gcd + ' ≠ 1</code> olduğu için ' +
+        '<code>(' + state.affine.a + ' × x) mod ' + m + ' = 1</code> eşitliğini sağlayan hiçbir sayı yoktur.';
+    }
+
+    // 3) Key Space = phi(m) * m
+    const aListPreview = validAList.length <= 14
+      ? validAList.join(', ')
+      : '1, 2, 3, … , ' + (m - 1) + ' (29 asal olduğu için hepsi)';
+    $('affineSpaceTip').innerHTML =
+      '<strong>Anahtar Uzayı Nasıl Hesaplanır?</strong><br>' +
+      'Geçerli <code>a</code> sayısı × olası <code>b</code> sayısı:' +
+      '<div class="tip-steps-mono">• Geçerli a (' + validAs + ' adet): ' + aListPreview + '<br>• Olası b (' + m + ' adet): 0 .. ' + (m - 1) + '<br>• Toplam: ' + validAs + ' × ' + m + ' = <strong>' + (validAs * m) + '</strong></div>';
 
     $('affineCollisionBanner').classList.toggle('hidden', mapData.valid);
 
@@ -577,7 +621,7 @@
   function loadFreqPreset(key, silent) {
     state.freq.textKey = key;
     const alpha = C.getAlphabet(state.alphaMode);
-    const preset = alpha.presets[key] || alpha.presets.istiklal;
+    const preset = alpha.presets[key] || alpha.presets.metin1;
     $('freqSourceInput').value = preset.text;
     $('freqSourceNote').textContent = preset.note;
 
@@ -599,7 +643,7 @@
   function encryptFreqSource(silent) {
     const alpha = C.getAlphabet(state.alphaMode);
     const m = alpha.chars.length;
-    const plain = $('freqSourceInput').value || alpha.presets.istiklal.text;
+    const plain = $('freqSourceInput').value || alpha.presets.metin1.text;
 
     state.freq.testShift = 0;
     state.freq.solved = false;

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=11" />
 </head>
 <body>
   <!-- Top Bar -->
@@ -183,8 +183,9 @@
           <div class="dz-hint">Şifreli dosya çözerken kayıpsız PNG kullanın</div>
         </div>
         <div class="sample-row">
-          <button class="chip-btn active" id="btnSampleDoc">Örnek: Gizli Belge</button>
+          <button class="chip-btn" id="btnSampleDoc">Örnek: Belge</button>
           <button class="chip-btn" id="btnSampleScene">Örnek: Manzara</button>
+          <button class="chip-btn chip-reset" id="btnResetImage" title="Görüntüyü temizle">↺ Sıfırla</button>
         </div>
       </div>
 
@@ -215,10 +216,10 @@
 
       <!-- Actions -->
       <div class="card action-card">
-        <button class="btn btn-primary" id="btnRun">Görüntüyü Şifrele</button>
-        <button class="btn btn-secondary" id="btnDownload">Sonucu İndir (Kayıpsız PNG)</button>
-        <button class="btn btn-ghost" id="btnSwapTest">⇄ Çıktıyı Girişe Aktar ve Çöz</button>
-        <div class="status-line" id="statusLine">Hazır · Tüm işlemler tarayıcı içinde yerel yapılır.</div>
+        <button class="btn btn-primary" id="btnRun" disabled>Görüntüyü Şifrele</button>
+        <button class="btn btn-secondary" id="btnDownload" disabled>Sonucu İndir (Kayıpsız PNG)</button>
+        <button class="btn btn-ghost" id="btnSwapTest" disabled>⇄ Çıktıyı Girişe Aktar ve Çöz</button>
+        <div class="status-line" id="statusLine">Başlamak için görüntü yükleyin veya örnek seçin · Tüm işlemler cihazınızda yerel yapılır.</div>
       </div>
     </aside>
 
@@ -229,20 +230,22 @@
         <div class="preview-card">
           <div class="preview-head">
             <span class="preview-title" id="inCardTitle">Giriş Görüntüsü</span>
-            <span class="dim-badge" id="inDimBadge">—</span>
+            <span class="dim-badge" id="inDimBadge">Seçilmedi</span>
           </div>
           <div class="canvas-box">
-            <canvas id="inputCanvas"></canvas>
+            <div class="empty-canvas-msg" id="inEmptyMsg">Sol taraftan görüntü yükleyin veya örnek seçin</div>
+            <canvas id="inputCanvas" class="hidden"></canvas>
           </div>
         </div>
 
         <div class="preview-card output-card">
           <div class="preview-head">
             <span class="preview-title" id="outCardTitle">Şifreli Görüntü</span>
-            <span class="dim-badge badge-accent" id="outStatusBadge">Yüksek Koruma</span>
+            <span class="dim-badge badge-accent" id="outStatusBadge">Bekleniyor</span>
           </div>
           <div class="canvas-box">
-            <canvas id="outputCanvas"></canvas>
+            <div class="empty-canvas-msg" id="outEmptyMsg">Görüntü yüklendiğinde sonuç burada görünür</div>
+            <canvas id="outputCanvas" class="hidden"></canvas>
           </div>
         </div>
       </div>
@@ -326,7 +329,7 @@
 
   <footer class="site-footer">Ali Deniz Turgay tarafından Kriptografi dersi için hazırlanmıştır.</footer>
 
-  <script src="js/imgcrypto.js?v=7"></script>
-  <script src="js/app.js?v=7"></script>
+  <script src="js/imgcrypto.js?v=11"></script>
+  <script src="js/app.js?v=11"></script>
 </body>
 </html>

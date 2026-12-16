@@ -1,54 +1,37 @@
 (function (global) {
   'use strict';
 
-  // Not: Telif hakkı kısıtlamaları nedeniyle şiir/eserlerin tam özgün metinleri yerine
-  // Türkçe harf frekans dağılımını doğru yansıtan örnek metinler yer alır.
-  // Kullanıcı arayüzdeki "Kaynak Metin" alanından dilediği tam metni yapıştırıp şifreleyebilir.
   const TR_PRESET_TEXTS = {
-    istiklal: {
-      id: 'istiklal',
-      title: 'İstiklal Marşı (Örnek Metin)',
-      note: 'İstiklal Marşı metnini dilerseniz aşağıdaki kaynak alana doğrudan yapıştırabilirsiniz.',
+    metin1: {
+      id: 'metin1',
+      title: 'Metin 1 · Teknoloji Haberi',
+      note: 'İsterseniz bu alana kendi metninizi yazabilir veya yapıştırabilirsiniz.',
       text:
-        'BAĞIMSIZLIK VE ÖZGÜRLÜK MÜCADELESİNİN EN GÜÇLÜ SEMBOLÜ OLAN ULUSAL MARŞIMIZ MİLLETİMİZİN KARARLILIĞINI VE İNANCINI ANLATIR. VATAN TOPRAKLARININ HER KARIŞINDA EMEK VE FEDAKARLIK VARDIR. TARİH BOYUNCA ESARETİ KABUL ETMEYEN BU MİLLET GELECEK NESİLLERE ONURLU VE AYDINLIK BİR ÜLKE BIRAKMAK İÇİN ÇALIŞMIŞTIR. AL BAYRAĞIN GÖLGESİNDE BİRLİK VE DAYANIŞMA HER ZAMAN EN BÜYÜK GÜCÜMÜZ OLMUŞTUR.'
+        'BİLİM İNSANLARI VERİ GÜVENLİĞİNİ ARTIRMAK AMACIYLA YENİ NESİL ŞİFRELEME ALGORİTMALARI ÜZERİNDE ÇALIŞMAYA DEVAM EDİYOR. İNTERNET ÜZERİNDEN AKTARILAN HER MESAJ VE DOSYA KULLANICILARIN GİZLİLİĞİNİ KORUMAK İÇİN ÇEŞİTLİ MATEMATİKSEL YÖNTEMLERLE ŞİFRELENİYOR. ANCAK YETERİNCE GÜÇLÜ OLMAYAN ESKİ YÖNTEMLER DİLİN DOĞAL HARF DAĞILIMI KULLANILARAK KISA SÜREDE ÇÖZÜLEBİLİYOR.'
     },
-    genclik: {
-      id: 'genclik',
-      title: 'Gençliğe Hitabe (Örnek Metin)',
-      note: 'Gençliğe Hitabe tam metnini dilerseniz aşağıdaki kaynak alana doğrudan yapıştırabilirsiniz.',
+    metin2: {
+      id: 'metin2',
+      title: 'Metin 2 · Kriptografi Tarihi',
+      note: 'İsterseniz bu alana kendi metninizi yazabilir veya yapıştırabilirsiniz.',
       text:
-        'CUMHURİYETİN KORUNMASI VE GELECEĞE TAŞINMASI GENÇ KUŞAKLARIN EN TEMEL GÖREVİ VE SORUMLULUĞUDUR. ZOR KOŞULLAR ALTINDA BİLE AKIL BİLİM VE KARARLILIK YOL GÖSTERİCİ OLMALIDIR. ÜLKENİN BAĞIMSIZLIĞI VE ÇAĞDAŞ UYGARLIK DÜZEYİNE ULAŞMASI İÇİN HER BİREYİN SORUMLULUK ALMASI GEREKİR. TARİHTEN ALINAN DERSLER VE ÖZGÜR DÜŞÜNCE GELECEĞİ GÜVENLE KURMANIN ANAHTARIDIR.'
-    },
-    bayrak: {
-      id: 'bayrak',
-      title: 'Bayrak Şiiri (Örnek Metin)',
-      note: 'Telif hakkı nedeniyle Bayrak şiirinin tam metni gömülü değildir; kaynak alana yapıştırarak analiz edebilirsiniz.',
-      text:
-        'GÖKYÜZÜNDE DALGALANAN AL BAYRAK MİLLETİN BİRLİĞİNİ BAĞIMSIZLIĞINI VE TARİHSEL MİRASINI TEMSİL EDER. RÜZGARLA BİRLİKTE YÜKSELEN AY VE YILDIZ UMUDUN VE GÜVENİN SİMGESİDİR. ANADOLUNUN DÖRT BİR YANINDA OKULLARDA MEYDANLARDA VE EVLERDE BÜYÜK BİR SAYGIYLA TAŞINIR. NESİLDEN NESİLE AKTARILAN BU DEĞER ULUSAL KİMLİĞİN VE ORTAK GELECEĞİN EN ANLAMLI İFADESİDİR.'
+        'TARİH BOYUNCA İNSANLAR ÖNEMLİ HABERLERİ VE DEVLET SIRLARINI YABANCILARDAN SAKLAMAK İÇİN FARKLI ŞİFRELEME YÖNTEMLERİ GELİŞTİRDİ. DOKUZUNCU YÜZYILDA EL KİNDİ METİNLERDEKİ HARF SIKLIKLARINI İNCELEYEREK TEK HARFLİ ŞİFRELERİN NASIL KIRILABİLECEĞİNİ ORTAYA KOYDU. BU BULUŞ KRİPTANALİZ BİLİMİNİN TEMELİNİ ATTI VE DAHA GÜÇLÜ YÖNTEMLERİN GELİŞTİRİLMESİNİ ZORUNLU KILDI.'
     }
   };
 
   const EN_PRESET_TEXTS = {
-    istiklal: {
-      id: 'istiklal',
-      title: 'Text 1 · Independence Essay',
-      note: 'You can paste any custom English text into the source box below.',
+    metin1: {
+      id: 'metin1',
+      title: 'Text 1 · Technology News',
+      note: 'You can edit or paste any custom English text into this box.',
       text:
-        'INDEPENDENCE AND LIBERTY STAND AT THE HEART OF NATIONAL HISTORY AND COLLECTIVE MEMORY. ACROSS GENERATIONS CITIZENS HAVE WORKED WITH DETERMINATION TO PROTECT THEIR HOMELAND AND PRESERVE FREEDOM. UNITY COURAGE AND SHARED PURPOSE REMAIN THE STRONGEST FOUNDATIONS FOR A PEACEFUL AND BRIGHT FUTURE FOR EVERY GENERATION TO COME.'
+        'RESEARCHERS AROUND THE WORLD CONTINUE TO DESIGN STRONGER ENCRYPTION METHODS TO PROTECT DIGITAL PRIVACY AND SECURE COMMUNICATION. EVERY MESSAGE AND FILE SENT OVER MODERN NETWORKS RELIES ON MATHEMATICAL TRANSFORMATIONS TO KEEP SENSITIVE DATA SAFE. HOWEVER SIMPLE SUBSTITUTION CIPHERS REMAIN VULNERABLE BECAUSE NATURAL LANGUAGE PATTERNS ALWAYS LEAVE A CLEAR STATISTICAL TRACE.'
     },
-    genclik: {
-      id: 'genclik',
-      title: 'Text 2 · Address to Youth',
-      note: 'You can paste any custom English text into the source box below.',
+    metin2: {
+      id: 'metin2',
+      title: 'Text 2 · History of Ciphers',
+      note: 'You can edit or paste any custom English text into this box.',
       text:
-        'PROTECTING THE REPUBLIC AND ADVANCING SCIENCE AND REASON ARE THE PRIMARY DUTIES OF EVERY NEW GENERATION. EVEN UNDER DIFFICULT CIRCUMSTANCES CRITICAL THINKING AND DETERMINATION MUST GUIDE EVERY DECISION. EDUCATION INTEGRITY AND RESPONSIBILITY CREATE THE PATH TOWARD LASTING PROGRESS AND NATIONAL STRENGTH.'
-    },
-    bayrak: {
-      id: 'bayrak',
-      title: 'Text 3 · Banner Prose',
-      note: 'You can paste any custom English text into the source box below.',
-      text:
-        'THE BANNER RISING AGAINST THE OPEN SKY REPRESENTS UNITY HERITAGE AND ENDURING HOPE ACROSS THE ENTIRE NATION. CARRIED WITH RESPECT FROM GENERATION TO GENERATION IT CONNECTS HISTORY WITH THE PROMISE OF TOMORROW. ITS PRESENCE IN SCHOOLS AND PUBLIC SQUARES REMINDS EVERYONE OF SHARED VALUES AND RESILIENCE.'
+        'THROUGHOUT HISTORY PEOPLE HAVE INVENTED CLEVER WAYS TO CONCEAL IMPORTANT MESSAGES AND DIPLOMATIC LETTERS FROM INTERCEPTION. IN THE NINTH CENTURY AL KINDI DEMONSTRATED THAT COUNTING LETTER FREQUENCIES COULD BREAK SIMPLE SUBSTITUTION CIPHERS WITHOUT KNOWING THE SECRET KEY. THIS DISCOVERY LAUNCHED MODERN CRYPTANALYSIS AND INSPIRED POLYGRAPHIC MATRIX CIPHERS.'
     }
   };
 

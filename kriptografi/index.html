@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <!-- Ambient Cryptographic Backdrop -->
@@ -293,17 +293,20 @@
           </div>
 
           <div class="math-status-grid">
-            <div class="stat-mini">
-              <span class="stat-label">ebob(a, m)</span>
+            <div class="stat-mini stat-has-tip tip-left" tabindex="0">
+              <span class="stat-label">ebob(a, m) <i class="q-mini">?</i></span>
               <span class="stat-value" id="affineGcdVal">1 ✓</span>
+              <div class="stat-tip-box" id="affineGcdTip"></div>
             </div>
-            <div class="stat-mini">
-              <span class="stat-label">Modüler Ters (a⁻¹)</span>
+            <div class="stat-mini stat-has-tip tip-center" tabindex="0">
+              <span class="stat-label">Modüler Ters (a⁻¹) <i class="q-mini">?</i></span>
               <span class="stat-value" id="affineInvVal">6</span>
+              <div class="stat-tip-box" id="affineInvTip"></div>
             </div>
-            <div class="stat-mini">
-              <span class="stat-label">Anahtar Uzayı</span>
+            <div class="stat-mini stat-has-tip tip-right" tabindex="0">
+              <span class="stat-label">Anahtar Uzayı <i class="q-mini">?</i></span>
               <span class="stat-value" id="affineSpaceVal">812</span>
+              <div class="stat-tip-box" id="affineSpaceTip"></div>
             </div>
           </div>
 
@@ -346,9 +349,8 @@
         <div class="setup-group">
           <span class="setup-label">1. METİN SEÇİMİ</span>
           <div class="seg-group" id="freqTextTabs">
-            <button class="seg-btn active" data-text="istiklal">İstiklal Marşı</button>
-            <button class="seg-btn" data-text="genclik">Gençliğe Hitabe</button>
-            <button class="seg-btn" data-text="bayrak">Bayrak Şiiri</button>
+            <button class="seg-btn active" data-text="metin1">Metin 1 · Teknoloji</button>
+            <button class="seg-btn" data-text="metin2">Metin 2 · Kriptografi Tarihi</button>
           </div>
         </div>
 
@@ -712,9 +714,9 @@
     </div>
   </div>
 
-  <script src="js/crypto.js"></script>
-  <script src="js/audio.js"></script>
-  <script src="js/visuals.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/crypto.js?v=5"></script>
+  <script src="js/audio.js?v=5"></script>
+  <script src="js/visuals.js?v=5"></script>
+  <script src="js/app.js?v=5"></script>
 </body>
 </html>

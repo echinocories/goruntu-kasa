@@ -1275,6 +1275,112 @@ body {
   color: var(--crimson);
 }
 
+/* Hover tooltips for Affine stat boxes */
+.stat-has-tip {
+  position: relative;
+  cursor: help;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.stat-has-tip:hover, .stat-has-tip:focus {
+  border-color: rgba(235, 179, 68, 0.55);
+  background: rgba(15, 23, 42, 0.92);
+  outline: none;
+}
+
+.q-mini {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 13px;
+  height: 13px;
+  margin-left: 3px;
+  border-radius: 50%;
+  font-style: normal;
+  font-size: 0.6rem;
+  font-weight: 700;
+  background: rgba(235, 179, 68, 0.18);
+  border: 1px solid rgba(235, 179, 68, 0.45);
+  color: var(--gold-bright);
+  vertical-align: middle;
+}
+
+.stat-tip-box {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  width: 270px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #0a101e;
+  border: 1px solid rgba(235, 179, 68, 0.55);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.78);
+  color: #e2e8f0;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  line-height: 1.5;
+  text-align: left;
+  z-index: 80;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.stat-has-tip.tip-left .stat-tip-box {
+  left: 0;
+  transform: translateY(4px);
+}
+
+.stat-has-tip.tip-center .stat-tip-box {
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+}
+
+.stat-has-tip.tip-right .stat-tip-box {
+  right: 0;
+  transform: translateY(4px);
+}
+
+.stat-has-tip:hover .stat-tip-box,
+.stat-has-tip:focus .stat-tip-box {
+  opacity: 1;
+}
+
+.stat-has-tip.tip-left:hover .stat-tip-box,
+.stat-has-tip.tip-left:focus .stat-tip-box,
+.stat-has-tip.tip-right:hover .stat-tip-box,
+.stat-has-tip.tip-right:focus .stat-tip-box {
+  transform: translateY(0);
+}
+
+.stat-has-tip.tip-center:hover .stat-tip-box,
+.stat-has-tip.tip-center:focus .stat-tip-box {
+  transform: translateX(-50%) translateY(0);
+}
+
+.stat-tip-box strong {
+  color: var(--gold-bright);
+}
+
+.stat-tip-box code {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--cyan);
+}
+
+.tip-steps-mono {
+  margin-top: 5px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  line-height: 1.55;
+  color: #cbd5e1;
+}
+
 /* ==================== FREQUENCY ANALYSIS SPECIFIC ==================== */
 .freq-setup-bar {
   display: flex;

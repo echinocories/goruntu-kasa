@@ -218,6 +218,15 @@
     }
     ctx.putImageData(imgData, 0, 0);
     state.inData = new Uint8ClampedArray(imgData.data);
+
+    $('inEmptyMsg').classList.add('hidden');
+    $('outEmptyMsg').classList.add('hidden');
+    $('inputCanvas').classList.remove('hidden');
+    $('outputCanvas').classList.remove('hidden');
+    $('btnRun').disabled = false;
+    $('btnDownload').disabled = false;
+    $('btnSwapTest').disabled = false;
+
     $('inDimBadge').textContent = state.width + ' × ' + state.height + ' px';
     if (statusMsg) $('statusLine').textContent = statusMsg;
 
@@ -226,7 +235,12 @@
 
   // ==================== ENCRYPT / DECRYPT EXECUTION ====================
   function runCrypto() {
-    if (!state.inData) return;
+    if (!state.inData) {
+      updateUIState();
+      updateRgbPixelDemo();
+      renderEmptyHistogram();
+      return;
+    }
     const pass = $('passInput').value || 'A';
     const decrypt = state.mode === 'decrypt';
 
@@ -293,9 +307,14 @@
       : '⇄ Çıktıyı Girişe Aktar ve Çöz';
 
     const outBadge = $('outStatusBadge');
-    outBadge.textContent = isDec ? 'Çözüldü' : (lvlInfo.name + ' Koruma');
-    outBadge.className = 'dim-badge badge-accent' +
-      (isDec ? '' : (state.level === 'basic' ? ' warn' : (state.level === 'medium' ? ' mid' : '')));
+    if (!state.inData) {
+      outBadge.textContent = 'Bekleniyor';
+      outBadge.className = 'dim-badge';
+    } else {
+      outBadge.textContent = isDec ? 'Çözüldü' : (lvlInfo.name + ' Koruma');
+      outBadge.className = 'dim-badge badge-accent' +
+        (isDec ? '' : (state.level === 'basic' ? ' warn' : (state.level === 'medium' ? ' mid' : '')));
+    }
 
     $('levelDesc').textContent = LEVEL_DESCRIPTIONS[state.level];
     document.querySelectorAll('#levelGrid .lvl-btn').forEach(function (btn) {
@@ -391,8 +410,36 @@
   }
 
   // ==================== HISTOGRAM & SECURITY METRICS ====================
+  function renderEmptyHistogram() {
+    const canvas = $('histCanvas');
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(200, Math.floor(rect.width));
+    const h = Math.max(100, Math.floor(rect.height));
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.font = '500 12px "Inter", sans-serif';
+    ctx.fillStyle = '#64748b';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Görüntü seçildiğinde piksel frekans dağılımı burada çizilir', w * 0.5, h * 0.5);
+
+    $('secRatingPill').textContent = 'BEKLENİYOR';
+    $('secRatingPill').className = 'score-pill';
+    $('secScoreFill').style.width = '0%';
+    $('metricEntropy').textContent = '—';
+    $('metricCorr').textContent = '—';
+    $('secVerdictText').textContent = 'Görüntü yüklendiğinde rastgelelik ve şekil sızıntısı analizi otomatik hesaplanır.';
+  }
+
   function renderHistogramAndMetrics() {
-    if (!state.inData || !state.outData) return;
+    if (!state.inData || !state.outData) {
+      renderEmptyHistogram();
+      return;
+    }
 
     const targetData = state.histTarget === 'in' ? state.inData : state.outData;
     const stats = IC.analyzeImageSecurity(targetData, state.width, state.height);
@@ -509,6 +556,32 @@
     runCrypto();
   }
 
+  function resetImage() {
+    state.inData = null;
+    state.outData = null;
+    state.width = 0;
+    state.height = 0;
+    state.mode = 'encrypt';
+
+    const inCanvas = $('inputCanvas');
+    const outCanvas = $('outputCanvas');
+    inCanvas.classList.add('hidden');
+    outCanvas.classList.add('hidden');
+    $('inEmptyMsg').classList.remove('hidden');
+    $('outEmptyMsg').classList.remove('hidden');
+    $('inDimBadge').textContent = 'Seçilmedi';
+
+    $('btnRun').disabled = true;
+    $('btnDownload').disabled = true;
+    $('btnSwapTest').disabled = true;
+    $('btnSampleDoc').classList.remove('active');
+    $('btnSampleScene').classList.remove('active');
+    $('fileInput').value = '';
+    $('statusLine').textContent = 'Görüntü temizlendi · Yeni görüntü yükleyin veya örnek seçin.';
+
+    runCrypto();
+  }
+
   // ==================== EVENTS ====================
   function bindEvents() {
     $('tabEncrypt').addEventListener('click', function () {
@@ -563,6 +636,7 @@
       $('btnSampleDoc').classList.remove('active');
       drawSampleLandscape();
     });
+    $('btnResetImage').addEventListener('click', resetImage);
 
     $('passInput').addEventListener('input', runCrypto);
     $('btnTogglePass').addEventListener('click', function () {
@@ -611,7 +685,7 @@
 
   function init() {
     bindEvents();
-    drawSampleDocument();
+    runCrypto();
   }
 
   if (document.readyState === 'loading') {

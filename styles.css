@@ -639,8 +639,19 @@ body {
 
 .sample-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 6px;
+}
+
+.chip-reset {
+  color: #fda4af;
+  border-color: rgba(244, 63, 94, 0.35);
+  padding: 7px 10px;
+}
+
+.chip-reset:hover {
+  border-color: var(--red);
+  background: rgba(244, 63, 94, 0.12);
 }
 
 .chip-btn {
@@ -779,8 +790,13 @@ body {
   transition: transform 0.15s ease, filter 0.15s ease, border-color 0.15s ease;
 }
 
-.btn:hover {
+.btn:hover:not(:disabled) {
   transform: translateY(-1px);
+}
+
+.btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
 }
 
 .btn-primary {
@@ -900,6 +916,14 @@ body {
   border-radius: 6px;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
   image-rendering: pixelated;
+}
+
+.empty-canvas-msg {
+  font-size: 0.82rem;
+  color: var(--dim);
+  text-align: center;
+  max-width: 240px;
+  line-height: 1.5;
 }
 
 /* ==================== HISTOGRAM & SECURITY PANEL ==================== */
