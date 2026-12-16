@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KRİPTOGRAFİ — Klasik Şifreleme ve Kriptanaliz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=3" />
+</head>
+<body>
+  <!-- Ambient Cryptographic Backdrop -->
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+  <div class="cinema-vignette" aria-hidden="true"></div>
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <!-- Top Bar -->
+  <header class="hud-top">
+    <button class="brand" id="brandHomeBtn" title="Ana Sayfa">
+      <span class="brand-dot"></span>
+      <span class="brand-title">KRİPTOGRAFİ</span>
+    </button>
+
+    <div class="hud-center">
+      <div class="alphabet-toggle" role="group" aria-label="Alfabe Seçimi">
+        <button class="alpha-btn active" data-alpha="TR29" id="btnAlphaTR">TR · 29 Harf</button>
+        <button class="alpha-btn" data-alpha="EN26" id="btnAlphaEN">EN · 26 Harf</button>
+      </div>
+    </div>
+
+    <div class="hud-actions">
+      <a class="hud-btn hud-btn-gold hud-link" href="../index.html">← Görüntü Kasası</a>
+      <button class="hud-btn" id="btnSummary" title="Yöntemlerin Karşılaştırması">
+        <span class="hud-icon">◈</span>
+        <span>Karşılaştırma</span>
+      </button>
+      <button class="hud-btn" id="btnAudio" title="Ses Efektleri" aria-pressed="false">
+        <span class="hud-icon" id="audioIcon">○</span>
+        <span id="audioLabel">Ses: Kapalı</span>
+      </button>
+      <button class="hud-btn hud-btn-gold" id="btnFullscreen" title="Tam Ekran (F)">
+        <span class="hud-icon">⛶</span>
+        <span>Tam Ekran</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main class="stage" id="mainStage">
+
+    <!-- ==================== SCENE 0: OVERVIEW ==================== -->
+    <section class="scene active" id="scene-0" data-scene="0">
+      <div class="intro-wrapper">
+        <div class="intro-kicker">KLASİK ŞİFRELEME VE KRİPTANALİZ</div>
+        <h1 class="intro-title" id="heroTitle" data-final="KRİPTOGRAFİ">KRİPTOGRAFİ</h1>
+        <p class="intro-subtitle">
+          Sezar, Affine, Frekans Analizi ve Hill şifreleme yöntemlerinin modüler aritmetik ve doğrusal cebir temelli etkileşimli uygulaması.
+        </p>
+
+        <div class="intro-cta-row">
+          <button class="btn-cinema btn-primary-gold" id="btnStartShow">
+            <span class="play-tri">▶</span> Sezar Şifresi ile Başla
+          </button>
+          <button class="btn-cinema btn-ghost" id="btnIntroSummary">
+            ◈ Yöntem Karşılaştırma Tablosu
+          </button>
+        </div>
+
+        <div class="act-cards-grid">
+          <button class="act-card" data-goto="1">
+            <div class="act-card-top">
+              <span class="act-num">01</span>
+              <span class="act-era">MONOALFABETİK</span>
+            </div>
+            <h3>Sezar Şifresi</h3>
+            <p>Her harfin alfabe üzerinde sabit bir k değeri kadar kaydırılmasına dayalı yer değiştirme şifresi.</p>
+            <div class="act-formula">E(x) = (x + k) mod m</div>
+          </button>
+
+          <button class="act-card" data-goto="2">
+            <div class="act-card-top">
+              <span class="act-num">02</span>
+              <span class="act-era">DOĞRUSAL</span>
+            </div>
+            <h3>Affine Şifre</h3>
+            <p>Çarpımsal (a) ve toplamsal (b) anahtarlarla doğrusal modüler dönüşüm. Çözülebilirlik için ebob(a, m) = 1 şartı gerekir.</p>
+            <div class="act-formula">E(x) = (a·x + b) mod m</div>
+          </button>
+
+          <button class="act-card" data-goto="3">
+            <div class="act-card-top">
+              <span class="act-num">03</span>
+              <span class="act-era">KRİPTANALİZ</span>
+            </div>
+            <h3>Frekans Analizi</h3>
+            <p>Şifreli metnin harf dağılımını dilin istatistiksel profiliyle eşleştirerek anahtar olmadan metin çözme.</p>
+            <div class="act-formula">χ² = Σ (Oᵢ − Eᵢ)² / Eᵢ</div>
+          </button>
+
+          <button class="act-card" data-goto="4">
+            <div class="act-card-top">
+              <span class="act-num">04</span>
+              <span class="act-era">POLİGRAFİK · 2×2 / 3×3</span>
+            </div>
+            <h3>Hill Şifreleme</h3>
+            <p>2’li veya 3’lü harf bloklarını tersinir anahtar matrisiyle çarparak frekans izini bozan blok şifreleme.</p>
+            <div class="act-formula">C = (K · P) mod m</div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCENE 1: CAESAR ==================== -->
+    <section class="scene" id="scene-1" data-scene="1">
+      <div class="scene-header">
+        <div>
+          <span class="scene-badge">01 · KAYDIRMA ŞİFRESİ · Z_m</span>
+          <h2 class="scene-title">Sezar Şifresi</h2>
+        </div>
+        <p class="scene-intuition">
+          Dış halka giriş alfabesini, iç halka <span class="highlight-gold">k</span> kadar kaydırılmış çıkış alfabesini gösterir. İndeksleme <code>A = 0</code> ile başlar.
+        </p>
+      </div>
+
+      <div class="scene-grid">
+        <div class="visual-stage">
+          <div class="canvas-frame wheel-frame">
+            <canvas id="caesarCanvas"></canvas>
+            <div class="floating-badge" id="caesarFormulaBadge">
+              <span class="fb-label">SEÇİLİ HARF DÖNÜŞÜMÜ</span>
+              <span class="fb-eq" id="caesarEqText">K (13) + 3 ≡ 16 (mod 29) → N</span>
+            </div>
+          </div>
+
+          <div class="strip-panel">
+            <div class="strip-row">
+              <span class="strip-tag" id="caesarInTag">DÜZ METİN</span>
+              <div class="tile-track" id="caesarInTrack"></div>
+            </div>
+            <div class="strip-arrow">↓</div>
+            <div class="strip-row">
+              <span class="strip-tag tag-gold" id="caesarOutTag">ŞİFRELİ METİN</span>
+              <div class="tile-track" id="caesarOutTrack"></div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="control-panel">
+          <div class="mode-switch">
+            <button class="mode-btn active" id="caesarModeEnc" data-mode="enc">Şifrele (+k)</button>
+            <button class="mode-btn" id="caesarModeDec" data-mode="dec">Çöz (−k)</button>
+          </div>
+
+          <div class="control-group">
+            <label for="caesarInput">Giriş Metni</label>
+            <input type="text" id="caesarInput" class="cinema-input" maxlength="28" value="KRİPTOGRAFİ" placeholder="Metin girin..." />
+            <div class="chip-row" id="caesarPresets"></div>
+          </div>
+
+          <div class="control-group">
+            <div class="label-between">
+              <label for="caesarShift">Kaydırma Anahtarı (k)</label>
+              <span class="key-readout" id="caesarShiftVal">k = 3</span>
+            </div>
+            <div class="slider-row">
+              <button class="step-btn" id="caesarDecK">−</button>
+              <input type="range" id="caesarShift" min="0" max="28" value="3" />
+              <button class="step-btn" id="caesarIncK">+</button>
+            </div>
+          </div>
+
+          <div class="action-stack">
+            <button class="btn-cinema btn-primary-gold full-width" id="caesarPlayBtn">
+              <span class="play-tri">▶</span> Adım Adım Çalıştır
+            </button>
+            <button class="btn-cinema btn-ghost full-width" id="caesarSwapBtn">
+              ⇄ Çıktıyı Girişe Aktar ve Tersine Çevir
+            </button>
+            <button class="btn-cinema btn-outline-crimson full-width" id="caesarBruteBtn">
+              Kaba Kuvvet Taraması (Tüm Anahtarlar)
+            </button>
+          </div>
+
+          <div class="insight-box" id="caesarInsight">
+            <div class="insight-title">Anahtar Uzayı</div>
+            <p>Toplam <strong id="caesarKeyCount">28</strong> geçerli kaydırma anahtarı bulunur. Tüm olasılıklar çok kısa sürede taranabilir.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== SCENE 2: AFFINE ==================== -->
+    <section class="scene" id="scene-2" data-scene="2">
+      <div class="scene-header">
+        <div>
+          <span class="scene-badge">02 · DOĞRUSAL MODÜLER ŞİFRE · E(x) = (a·x + b) mod m</span>
+          <h2 class="scene-title">Affine Şifre</h2>
+        </div>
+        <p class="scene-intuition">
+          İndeksleme <code>A = 0</code> tabanlıdır. Önce <span class="highlight-gold">a · x</span> çarpımı, ardından <span class="highlight-cyan">+ b</span> kaydırması ve <code>mod m</code> uygulanır.
+        </p>
+      </div>
+
+      <div class="scene-grid">
+        <div class="visual-stage">
+          <!-- Explicit Live Equation Bar -->
+          <div class="live-eq-bar" id="affineLiveEq">
+            E(Ş) = (5 · 22 + 8) mod 29 = 118 mod 29 = 2 → C
+          </div>
+
+          <!-- 5-Stage Calculation Pipeline -->
+          <div class="pipeline-bar" id="affinePipeline">
+            <div class="pipe-node" id="pipeIn">
+              <span class="pipe-label">GİRİŞ (x)</span>
+              <span class="pipe-val">—</span>
+            </div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipe-node pipe-gold" id="pipeMul">
+              <span class="pipe-label">ÇARPMA (×a)</span>
+              <span class="pipe-val">—</span>
+            </div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipe-node pipe-cyan" id="pipeAdd">
+              <span class="pipe-label">TOPLAMA (+b)</span>
+              <span class="pipe-val">—</span>
+            </div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipe-node pipe-purple" id="pipeMod">
+              <span class="pipe-label">MOD (mod m)</span>
+              <span class="pipe-val">—</span>
+            </div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipe-node pipe-emerald" id="pipeOut">
+              <span class="pipe-label">ÇIKIŞ</span>
+              <span class="pipe-val">—</span>
+            </div>
+          </div>
+
+          <!-- Bipartite Mapping Graph -->
+          <div class="canvas-frame affine-frame">
+            <canvas id="affineCanvas"></canvas>
+            <div class="collision-banner hidden" id="affineCollisionBanner">
+              ÇAKIŞMA: ebob(a, m) ≠ 1 — Farklı giriş harfleri aynı çıkışa eşleniyor; ters dönüşüm mümkün değil.
+            </div>
+          </div>
+
+          <div class="strip-panel">
+            <div class="strip-row">
+              <span class="strip-tag" id="affineInTag">DÜZ METİN</span>
+              <div class="tile-track" id="affineInTrack"></div>
+            </div>
+            <div class="strip-row">
+              <span class="strip-tag tag-gold" id="affineOutTag">ŞİFRELİ METİN</span>
+              <div class="tile-track" id="affineOutTrack"></div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="control-panel">
+          <div class="mode-switch">
+            <button class="mode-btn active" id="affineModeEnc">Şifrele (ax+b)</button>
+            <button class="mode-btn" id="affineModeDec">Çöz (a⁻¹(y−b))</button>
+          </div>
+
+          <div class="control-group">
+            <label for="affineInput">Giriş Metni</label>
+            <input type="text" id="affineInput" class="cinema-input" maxlength="24" value="ŞİFRELEME" placeholder="Metin girin..." />
+          </div>
+
+          <div class="control-group">
+            <div class="label-between">
+              <label for="affineA">Çarpan Anahtar (a)</label>
+              <span class="key-readout" id="affineAVal">a = 5</span>
+            </div>
+            <div class="slider-row">
+              <button class="step-btn" id="affineDecA">−</button>
+              <input type="range" id="affineA" min="1" max="28" value="5" />
+              <button class="step-btn" id="affineIncA">+</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="label-between">
+              <label for="affineB">Kaydırma Anahtarı (b)</label>
+              <span class="key-readout cyan" id="affineBVal">b = 8</span>
+            </div>
+            <div class="slider-row">
+              <button class="step-btn" id="affineDecB">−</button>
+              <input type="range" id="affineB" min="0" max="28" value="8" />
+              <button class="step-btn" id="affineIncB">+</button>
+            </div>
+          </div>
+
+          <div class="math-status-grid">
+            <div class="stat-mini">
+              <span class="stat-label">ebob(a, m)</span>
+              <span class="stat-value" id="affineGcdVal">1 ✓</span>
+            </div>
+            <div class="stat-mini">
+              <span class="stat-label">Modüler Ters (a⁻¹)</span>
+              <span class="stat-value" id="affineInvVal">6</span>
+            </div>
+            <div class="stat-mini">
+              <span class="stat-label">Anahtar Uzayı</span>
+              <span class="stat-value" id="affineSpaceVal">812</span>
+            </div>
+          </div>
+
+          <div class="action-stack">
+            <button class="btn-cinema btn-primary-gold full-width" id="affinePlayBtn">
+              <span class="play-tri">▶</span> Adım Adım Çalıştır
+            </button>
+            <button class="btn-cinema btn-ghost full-width" id="affineSwapBtn">
+              ⇄ Çıktıyı Girişe Aktar ve Tersine Çevir
+            </button>
+            <button class="btn-cinema btn-outline-crimson full-width" id="affineCollideDemoBtn">
+              Çakışma Örneği (EN·26, a = 2)
+            </button>
+          </div>
+
+          <div class="insight-box">
+            <div class="insight-title">Tersinirlik Koşulu</div>
+            <p id="affineInsightText">
+              29 asal olduğu için TR alfabesinde 1–28 arası tüm <strong>a</strong> değerlerinin modüler tersi vardır. EN·26’da çift sayılar ve 13 çakışmaya yol açar.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== SCENE 3: FREQUENCY ANALYSIS ==================== -->
+    <section class="scene" id="scene-3" data-scene="3">
+      <div class="scene-header">
+        <div>
+          <span class="scene-badge">03 · İSTATİSTİKSEL KRİPTANALİZ</span>
+          <h2 class="scene-title">Frekans Analizi</h2>
+        </div>
+        <p class="scene-intuition">
+          Şifrelenen metnin harf frekansları dilin referans dağılımıyla karşılaştırılır. <strong>Sezar</strong> ve <strong>Affine</strong> bu yöntemle çözülürken, <strong>Hill</strong> matrisi dağılımı düzleştirerek saldırıyı boşa çıkarır.
+        </p>
+      </div>
+
+      <!-- Explicit Source & Cipher Bar -->
+      <div class="freq-setup-bar">
+        <div class="setup-group">
+          <span class="setup-label">1. METİN SEÇİMİ</span>
+          <div class="seg-group" id="freqTextTabs">
+            <button class="seg-btn active" data-text="istiklal">İstiklal Marşı</button>
+            <button class="seg-btn" data-text="genclik">Gençliğe Hitabe</button>
+            <button class="seg-btn" data-text="bayrak">Bayrak Şiiri</button>
+          </div>
+        </div>
+
+        <div class="setup-group">
+          <span class="setup-label">2. ŞİFRELEME ALGORİTMASI</span>
+          <div class="seg-group" id="freqAlgoTabs">
+            <button class="seg-btn active" data-algo="caesar">Sezar (x + k)</button>
+            <button class="seg-btn" data-algo="affine">Affine (ax + b)</button>
+            <button class="seg-btn" data-algo="hill">Hill (2×2 Matris)</button>
+          </div>
+        </div>
+
+        <div class="setup-group setup-right">
+          <span class="setup-label">AKTİF ŞİFRE DURUMU</span>
+          <div class="cipher-status-pill" id="freqCipherMetaPill">Algoritma: Sezar · Gizli Anahtar Üretildi</div>
+        </div>
+      </div>
+
+      <div class="scene-grid freq-grid">
+        <div class="visual-stage">
+          <!-- Dual Spectrogram -->
+          <div class="canvas-frame freq-frame">
+            <div class="freq-top-hud">
+              <div class="legend-group">
+                <span class="legend-item"><i class="dot-cyan"></i> Analiz Edilen Metin (%)</span>
+                <span class="legend-item"><i class="dot-gold"></i> Dil Referans Profili (%)</span>
+              </div>
+              <div class="match-meter">
+                <span class="match-label">DİL UYUMU</span>
+                <div class="match-bar-bg">
+                  <div class="match-bar-fill" id="freqMatchFill" style="width: 30%"></div>
+                </div>
+                <span class="match-pct" id="freqMatchPct">%30</span>
+              </div>
+            </div>
+            <canvas id="freqCanvas"></canvas>
+          </div>
+
+          <!-- 4-Step Cryptanalysis Explanation Card -->
+          <div class="analysis-steps-grid" id="freqStepsGrid">
+            <div class="astep-card" id="fStep1">
+              <div class="astep-head">ADIM 1 · ŞİFRELİ METİN SAYIMI</div>
+              <div class="astep-body" id="fStep1Body">—</div>
+            </div>
+            <div class="astep-card" id="fStep2">
+              <div class="astep-head">ADIM 2 · DİL REFERANSI</div>
+              <div class="astep-body" id="fStep2Body">—</div>
+            </div>
+            <div class="astep-card" id="fStep3">
+              <div class="astep-head">ADIM 3 · ANAHTAR ÇIKARIMI</div>
+              <div class="astep-body" id="fStep3Body">—</div>
+            </div>
+            <div class="astep-card" id="fStep4">
+              <div class="astep-head">ADIM 4 · EŞLEŞEN HARFLER</div>
+              <div class="astep-body" id="fStep4Body">—</div>
+            </div>
+          </div>
+
+          <!-- Deciphering Terminal -->
+          <div class="terminal-box">
+            <div class="terminal-header">
+              <span class="term-title" id="freqTermStatus">ŞİFRELİ METİN (ÇÖZÜM BEKLENİYOR)</span>
+              <span class="term-shift-pill" id="freqShiftPill">Algoritma: Sezar · Denenen k = 0</span>
+            </div>
+            <div class="terminal-body" id="freqOutputText"></div>
+          </div>
+        </div>
+
+        <aside class="control-panel">
+          <div class="control-group">
+            <div class="label-between">
+              <label for="freqSourceInput">Kaynak Düz Metin (Düzenlenebilir)</label>
+              <button class="mini-action-btn" id="freqReencryptBtn">Yeni Rastgele Anahtarla Şifrele</button>
+            </div>
+            <textarea id="freqSourceInput" class="cinema-textarea" rows="3" placeholder="Analiz edilecek düz metni buraya yapıştırabilirsiniz..."></textarea>
+            <div class="source-note" id="freqSourceNote"></div>
+          </div>
+
+          <div class="control-group">
+            <label for="freqCipherInput">Oluşan Şifreli Metin</label>
+            <textarea id="freqCipherInput" class="cinema-textarea cipher-mono" rows="3" readonly></textarea>
+          </div>
+
+          <div class="control-group" id="freqManualShiftGroup">
+            <div class="label-between">
+              <label for="freqTestShift">Manuel Kaydırma Denemesi (k)</label>
+              <span class="key-readout cyan" id="freqTestShiftVal">k = 0</span>
+            </div>
+            <div class="slider-row">
+              <button class="step-btn" id="freqDecK">−</button>
+              <input type="range" id="freqTestShift" min="0" max="28" value="0" />
+              <button class="step-btn" id="freqIncK">+</button>
+            </div>
+          </div>
+
+          <div class="action-stack">
+            <button class="btn-cinema btn-primary-gold full-width" id="freqAutoCrackBtn">
+              <span class="play-tri">▶</span> Frekans Analizi ile Çöz
+            </button>
+            <button class="btn-cinema btn-ghost full-width" id="freqResetScanBtn">
+              ↺ Analizi Sıfırla
+            </button>
+          </div>
+
+          <div class="insight-box">
+            <div class="insight-title">Yöntem Özeti</div>
+            <p id="freqInsightText">
+              Şifreli metindeki en sık harf ile dildeki en sık harf (TR: A, EN: E) hizalanır; tüm aday anahtarların χ² (ki-kare) uzaklığı hesaplanarak en düşük hatalı anahtar seçilir.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== SCENE 4: HILL CIPHER ==================== -->
+    <section class="scene" id="scene-4" data-scene="4">
+      <div class="scene-header">
+        <div>
+          <span class="scene-badge">04 · POLİGRAFİK MATRİS ŞİFRELEME · C = (K · P) mod m</span>
+          <h2 class="scene-title">Hill Şifreleme</h2>
+        </div>
+        <p class="scene-intuition" id="hillIntuitionText">
+          Giriş metni 2’li veya 3’lü bloklara bölünür ve seçili anahtar matrisiyle çarpılır. Aynı harf farklı bloklarda farklı çıkışlar ürettiği için tek harfli frekans profili bozulur.
+        </p>
+      </div>
+
+      <div class="scene-grid">
+        <div class="visual-stage">
+          <!-- Step-by-step Visual Hill Board (2x2 & 3x3) -->
+          <div class="hill-simple-board" id="hillSimpleBoard">
+            <div class="choreo-header">
+              <span class="choreo-tag" id="hillActiveBlockTag">BLOK #1</span>
+              <span class="choreo-mode-tag" id="hillMatrixRoleTag">C = (K · P) mod 29</span>
+            </div>
+
+            <!-- Step 1: Letters -> Colored Numbers + Key Matrix -->
+            <div class="hstep-row" id="hStep1">
+              <div class="hstep-num">1</div>
+              <div class="hstep-content">
+                <div class="hstep-title" id="hStep1Title">İkili Harf Bloğunu Sayıya Çevir</div>
+                <div class="hstep-visual-inline">
+                  <div class="hstep-visual-inline" id="hInPills"></div>
+                  <span class="hstep-sep">·</span>
+                  <div class="mini-mat-inline" title="Aktif Anahtar Matrisi">
+                    <span class="mini-mat-lbl" id="hActiveMatLbl">Anahtar K:</span>
+                    <div class="mini-mat-brackets" id="hillMiniMatrix"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 2: Row 1 -> First Output Letter -->
+            <div class="hstep-row" id="hStep2">
+              <div class="hstep-num">2</div>
+              <div class="hstep-content">
+                <div class="hstep-title">1. Yeni Harf <span class="hstep-sub">(Matrisin 1. Satırı ile Çarp ve Topla)</span></div>
+                <div class="calc-chain" id="hCalcRow0"></div>
+              </div>
+            </div>
+
+            <!-- Step 3: Row 2 -> Second Output Letter -->
+            <div class="hstep-row" id="hStep3">
+              <div class="hstep-num">3</div>
+              <div class="hstep-content">
+                <div class="hstep-title">2. Yeni Harf <span class="hstep-sub">(Matrisin 2. Satırı ile Çarp ve Topla)</span></div>
+                <div class="calc-chain" id="hCalcRow1"></div>
+              </div>
+            </div>
+
+            <!-- Step 4 (Only 3x3): Row 3 -> Third Output Letter -->
+            <div class="hstep-row hidden" id="hStepRow2">
+              <div class="hstep-num">4</div>
+              <div class="hstep-content">
+                <div class="hstep-title">3. Yeni Harf <span class="hstep-sub">(Matrisin 3. Satırı ile Çarp ve Topla)</span></div>
+                <div class="calc-chain" id="hCalcRow2"></div>
+              </div>
+            </div>
+
+            <!-- Final Step: Block Result -->
+            <div class="hstep-row hstep-result" id="hStepFinal">
+              <div class="hstep-num" id="hStepFinalNum">4</div>
+              <div class="hstep-content hstep-final-inline">
+                <div class="hstep-title">Blok Sonucu</div>
+                <div class="block-result-visual" id="hBlockResultVisual">
+                  <span class="br-pair in">KA</span>
+                  <span class="br-arrow">━━▶</span>
+                  <span class="br-pair out">IV</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="diffusion-banner" id="hillDiffusionBanner">
+            <span class="diff-icon">◈</span>
+            <span id="hillDiffusionText">Aynı harfler farklı bloklarda farklı şifrelere dönüşür.</span>
+          </div>
+
+          <div class="hill-blocks-strip" id="hillBlocksTrack"></div>
+
+          <!-- Hill Brute-Force Crack Panel -->
+          <div class="hill-crack-panel hidden" id="hillCrackPanel">
+            <div class="crack-header">
+              <span class="crack-title" id="hillCrackTitle">HİLL KIRMA DENEMESİ</span>
+              <span class="crack-badge" id="hillCrackBadge">HAZIR</span>
+            </div>
+            <div class="crack-body" id="hillCrackBody"></div>
+          </div>
+        </div>
+
+        <aside class="control-panel">
+          <div class="mode-switch">
+            <button class="mode-btn active" id="hillSize2Btn">2×2 Matris</button>
+            <button class="mode-btn" id="hillSize3Btn">3×3 Matris</button>
+          </div>
+
+          <div class="mode-switch">
+            <button class="mode-btn active" id="hillModeEnc">Şifrele (K)</button>
+            <button class="mode-btn" id="hillModeDec">Çöz (K⁻¹)</button>
+          </div>
+
+          <div class="control-group">
+            <label for="hillInput" id="hillInputLabel">Giriş Metni (2’li bloklar)</label>
+            <input type="text" id="hillInput" class="cinema-input" maxlength="24" value="KARAANNE" placeholder="Metin girin..." />
+            <div class="chip-row" id="hillSampleChips"></div>
+          </div>
+
+          <div class="control-group">
+            <div class="label-between">
+              <label id="hillMatrixTitle">2×2 Anahtar Matrisi (K)</label>
+              <span class="det-pill" id="hillDetBadge">det = 9 · Tersinir ✓</span>
+            </div>
+            <div class="hill-matrix-inputs">
+              <div class="matrix-input-box" id="hillMatrixInputBox"></div>
+              <div class="inverse-preview" id="hillInversePreview">
+                <span class="inv-title">Ters Matris (K⁻¹)</span>
+                <div class="inv-grid" id="hillInvGrid"></div>
+              </div>
+            </div>
+            <div class="chip-row" id="hillPresetChips"></div>
+          </div>
+
+          <div class="action-stack">
+            <button class="btn-cinema btn-primary-gold full-width" id="hillPlayBtn">
+              <span class="play-tri">▶</span> Blokları Adım Adım Hesapla
+            </button>
+            <button class="btn-cinema btn-ghost full-width" id="hillSwapBtn">
+              ⇄ Çıktıyı Girişe Aktar ve K⁻¹ ile Çöz
+            </button>
+            <button class="btn-cinema btn-outline-crimson full-width" id="hillBruteCrackBtn">
+              Kırma Denemesi (Kaba Kuvvet)
+            </button>
+          </div>
+
+          <div class="insight-box">
+            <div class="insight-title">Tersinirlik Koşulu</div>
+            <p id="hillInsightText">
+              Çözme işlemi için <code>ebob(det(K), m) = 1</code> olmalıdır. Bu koşul sağlandığında <code>K⁻¹ ≡ det(K)⁻¹ · adj(K) (mod m)</code> hesaplanır.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Technical Status Bar -->
+  <div class="subtitle-bar" id="subtitleBar" aria-live="polite">
+    <span class="subtitle-indicator" id="subtitleDot"></span>
+    <span class="subtitle-text" id="subtitleText">Hazır — Modüller arasında geçiş yapmak için alt çubuğu veya ← → tuşlarını kullanabilirsiniz.</span>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="filmstrip-nav" aria-label="Modüller">
+    <div class="credit-note">Ali Deniz Turgay tarafından Kriptografi dersi için hazırlanmıştır.</div>
+    <button class="nav-arrow" id="btnPrevScene" title="Önceki (←)">←</button>
+    <div class="filmstrip-tabs">
+      <button class="film-tab active" data-goto="0">
+        <span class="tab-num">00</span>
+        <span class="tab-name">Genel</span>
+      </button>
+      <button class="film-tab" data-goto="1">
+        <span class="tab-num">01</span>
+        <span class="tab-name">Sezar</span>
+      </button>
+      <button class="film-tab" data-goto="2">
+        <span class="tab-num">02</span>
+        <span class="tab-name">Affine</span>
+      </button>
+      <button class="film-tab" data-goto="3">
+        <span class="tab-num">03</span>
+        <span class="tab-name">Frekans Analizi</span>
+      </button>
+      <button class="film-tab" data-goto="4">
+        <span class="tab-num">04</span>
+        <span class="tab-name">Hill</span>
+      </button>
+    </div>
+    <button class="nav-arrow" id="btnNextScene" title="Sonraki (→)">→</button>
+    <div class="shortcut-hint">← → Geçiş · Space: Çalıştır · F: Tam Ekran</div>
+  </nav>
+
+  <!-- Comparison Modal -->
+  <div class="modal-backdrop hidden" id="summaryModal" role="dialog" aria-modal="true" aria-labelledby="summaryTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="scene-badge">KARŞILAŞTIRMA TABLOSU</span>
+          <h2 id="summaryTitle">Klasik Kriptografi Yöntemleri</h2>
+        </div>
+        <button class="modal-close" id="btnCloseSummary" aria-label="Kapat">✕</button>
+      </div>
+
+      <div class="summary-table-wrap">
+        <table class="summary-table">
+          <thead>
+            <tr>
+              <th>Yöntem</th>
+              <th>Yapı</th>
+              <th>Bağıntı</th>
+              <th>Anahtar Uzayı</th>
+              <th>Frekans Analizine Direnç</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong class="gold">01 · Sezar</strong></td>
+              <td>Monoalfabetik kaydırma</td>
+              <td><code>(x + k) mod m</code></td>
+              <td id="sumCaesarKeys">28</td>
+              <td><span class="pill pill-red">Çok Düşük</span></td>
+            </tr>
+            <tr>
+              <td><strong class="cyan">02 · Affine</strong></td>
+              <td>Monoalfabetik doğrusal dönüşüm</td>
+              <td><code>(a·x + b) mod m</code></td>
+              <td id="sumAffineKeys">812</td>
+              <td><span class="pill pill-amber">Düşük</span></td>
+            </tr>
+            <tr>
+              <td><strong class="purple">03 · Frekans Analizi</strong></td>
+              <td>İstatistiksel kriptanaliz</td>
+              <td><code>χ² = Σ(O−E)²/E</code></td>
+              <td>Anahtarsız</td>
+              <td><span class="pill pill-cyan">Saldırı Yöntemi</span></td>
+            </tr>
+            <tr>
+              <td><strong class="emerald">04 · Hill (2×2 / 3×3)</strong></td>
+              <td>Poligrafik blok matris çarpımı</td>
+              <td><code>(K · P) mod m</code></td>
+              <td id="sumHillKeys">682.080 / 14,2 Trilyon</td>
+              <td><span class="pill pill-green">Yüksek (Tek Harf)</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="summary-takeaway">
+        Sezar ve Affine şifreleri bire bir harf eşleştirmesi yaptığı için dilin harf frekans profilini korur ve frekans analiziyle çözülebilir.
+        <strong>Hill şifreleme</strong> harfleri bloklar halinde karıştırarak tek harfli frekans dağılımını düzleştirir; çözülmesi için çok harfli analiz veya bilinen açık metin saldırısı gerekir.
+      </div>
+    </div>
+  </div>
+
+  <script src="js/crypto.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/visuals.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
